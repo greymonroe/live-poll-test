@@ -41,7 +41,7 @@
         "readings": {
           "$rid": {
             ".write": "auth != null && !data.exists()",
-            ".validate": "newData.hasChildren(['t', 'p1', 'p2', 'p3', 'p4', 'ts'])",
+            ".validate": "newData.hasChildren(['t', 'p1', 'p2', 'p3', 'ts'])",
             "t":    { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
             "p1":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },
             "p2":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },

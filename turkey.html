@@ -301,7 +301,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <label for="f-p1">P1 breast<input id="f-p1" name="p1" type="number" inputmode="numeric" required></label>
       <label for="f-p2">P2 breast<input id="f-p2" name="p2" type="number" inputmode="numeric" required></label>
       <label for="f-p3">P3 leg<input id="f-p3" name="p3" type="number" inputmode="numeric" required></label>
-      <label for="f-p4">P4 leg<input id="f-p4" name="p4" type="number" inputmode="numeric" required></label>
+      <label for="f-p4">P4 leg<input id="f-p4" name="p4" type="number" inputmode="numeric" placeholder="blank"></label>
       <span></span>
       <label for="f-note" class="wide">Note<input id="f-note" name="note" placeholder="Basted, tented with foil…" style="font-family:var(--body)"></label>
       <button type="submit" id="f-submit">Log it</button>
@@ -401,7 +401,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     svg.textContent='';
     const W=760,H=320,L=44,R=20,T=14,B=34;
     const maxT=Math.max(60*30, ...rows.map(r=>r.t))*1.05;
-    const allTemps=rows.flatMap(r=>[r.p1,r.p2,r.p3,r.p4]);
+    const allTemps=rows.flatMap(r=>[r.p1,r.p2,r.p3,r.p4]).filter(v=>typeof v==='number');
     const yMax=Math.max(180, Math.ceil(Math.max(...allTemps,0)/20)*20);
     const yMin=20;
     const x=t=>L+(t/maxT)*(W-L-R), y=v=>T+(1-(v-yMin)/(yMax-yMin))*(H-T-B);
@@ -421,15 +421,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     if (!rows.length) return;
     const series=[['p1','var(--cran)',''],['p2','var(--pumpkin)',''],['p3','var(--sage)',''],['p4','var(--gold)','6 5']];
     series.forEach(([k,c,dash])=>{
-      const d=rows.map((r,i)=>(i?'L':'M')+x(r.t).toFixed(1)+' '+y(r[k]).toFixed(1)).join(' ');
+      const rk=rows.filter(r=>typeof r[k]==='number'); if(!rk.length) return; const d=rk.map((r,i)=>(i?'L':'M')+x(r.t).toFixed(1)+' '+y(r[k]).toFixed(1)).join(' ');
       el('path',{d,fill:'none',stroke:c,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':dash});
-      const last=rows[rows.length-1];
+      const last=rk[rk.length-1];
       el('circle',{cx:x(last.t),cy:y(last[k]),r:4.5,fill:c,stroke:'var(--surface)','stroke-width':2});
     });
   }
 
   function render(rows){
-    rows=rows.filter(r=>[r.t,r.p1,r.p2,r.p3,r.p4].every(v=>typeof v==='number')).sort((a,b)=>a.t-b.t);
+    rows=rows.filter(r=>[r.t,r.p1,r.p2,r.p3].every(v=>typeof v==='number')).sort((a,b)=>a.t-b.t);
     window.__lastRows=rows;
     if (window.__turkeyLab) window.__turkeyLab.run(rows);
     chart(rows);
@@ -440,7 +440,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     }
     [...rows].reverse().forEach(r=>{
       const tr=document.createElement('tr');
-      tr.append(td(fmt(r.t),'num'),td(r.p1+'°','num'),td(r.p2+'°','num'),td(r.p3+'°','num'),td(r.p4+'°','num'),td([r.src==='photo'?'Read from photo':'',r.note||'',r.by?'('+r.by+')':''].filter(Boolean).join(' '),'note'));
+      tr.append(td(fmt(r.t),'num'),td(r.p1+'°','num'),td(r.p2+'°','num'),td(r.p3+'°','num'),td(typeof r.p4==='number'?r.p4+'°':'unplugged','num'),td([r.src==='photo'?'Read from photo':'',r.note||'',r.by?'('+r.by+')':''].filter(Boolean).join(' '),'note'));
       tb.appendChild(tr);
     });
     const last=rows[rows.length-1];
@@ -448,7 +448,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     gauge(document.getElementById('g-breast'),'Breast · coolest probe ('+breastKey.toUpperCase()+')',last[breastKey],TARGET.breast,
       'P1 '+last.p1+'° · P2 '+last.p2+'° at '+fmt(last.t), rate(rows,breastKey),'var(--cran)');
     gauge(document.getElementById('g-leg'),'Thigh · P3',last.p3,TARGET.leg,
-      'P4 reads '+last.p4+'° (suspect)', rate(rows,'p3'),'var(--sage)');
+      typeof last.p4==='number'?'P4 reads '+last.p4+'° (suspect)':'P4 unplugged (retired with honors)', rate(rows,'p3'),'var(--sage)');
   }
 
   render([]);
@@ -670,8 +670,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     const s=JSON.stringify(rows.map(r=>[r.t,r.p1,r.p2,r.p3,r.p4]));if(s===sig)return;sig=s;
     if(rows.length<6){results=null;$('etaCards').textContent='';$('etaCards').append(h('div','empty','The forecast lab needs at least 6 readings. It has '+rows.length+'.'));renderTabs();renderProbe();return;}
     $('etaCards').textContent='';$('etaCards').append(h('div','empty','Fitting 9 models × 4 probes with bootstrap…'));
-    const ts=rows.map(r=>r.t/60),res={};
-    for(let i=0;i<PROBES.length;i++){await new Promise(r=>setTimeout(r,0));if(s!==sig)return;const p=PROBES[i];res[p.key]=await analyze(ts,rows.map(r=>r[p.key]),p.target,1234+i);}
+    const res={};
+    for(let i=0;i<PROBES.length;i++){await new Promise(r=>setTimeout(r,0));if(s!==sig)return;const p=PROBES[i];const rr=rows.filter(r=>typeof r[p.key]==='number');if(rr.length<6)continue;res[p.key]=await analyze(rr.map(r=>r.t/60),rr.map(r=>r[p.key]),p.target,1234+i);}
     results=res;renderAll();
   }
   window.__turkeyLab={run,refresh:()=>{if(results)renderCards();}};
@@ -706,7 +706,7 @@ $("addForm").addEventListener("submit", async ev => {
   ev.preventDefault(); const f = ev.target, msg = $("formMsg");
   const t = parseT(f.t.value); if (t == null) { msg.textContent = "Enter the timer as mm:ss, for example 32:10."; return; }
   await authP;
-  const row = { t, p1:+f.p1.value, p2:+f.p2.value, p3:+f.p3.value, p4:+f.p4.value, note:f.note.value.trim().slice(0,200), by:who.value.trim().slice(0,40), src:"form", ts: serverTimestamp() };
+  const row = { t, p1:+f.p1.value, p2:+f.p2.value, p3:+f.p3.value, ...(f.p4.value===''?{}:{p4:+f.p4.value}), note:f.note.value.trim().slice(0,200), by:who.value.trim().slice(0,40), src:"form", ts: serverTimestamp() };
   try { await push(ref(db, BASE + "/readings"), row); msg.textContent = "Logged. The models are recalculating."; f.reset(); }
   catch (e) { msg.textContent = "Could not save: " + e.message; }
 });
