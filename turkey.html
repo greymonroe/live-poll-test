@@ -102,7 +102,7 @@ footer svg{width:42px;height:42px}
 .clock{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);font-weight:600}
 .clock input{font:inherit;font-family:var(--mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 button.ghost{background:transparent;color:var(--cran);border:1px solid var(--cran);padding:6px 12px}
-.eta-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.eta-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 @media (max-width:720px){.eta-cards{grid-template-columns:1fr}}
 .eta{padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:4px;min-width:0}
 .eta.bird{border:2px solid var(--cran)}
@@ -215,7 +215,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div>
       <div class="eyebrow">Thanksgiving · Thursday, Nov 26, 2026</div>
       <h1>Turkey Watch: Mission Control</h1>
-      <p>One bird. Four probes. Nine competing statistical models. Breast is done at 160°F, thigh at 165°F. Snap a photo of the thermometer and a robot reads it for you. Do not open the oven to check. The models are watching.</p>
+      <p>One bird. Four probes. Nine competing statistical models. Mission objective: NOT DRY. We pull the bird when the coolest breast probe hits 155°F and let it rest 30 minutes while carryover heat finishes the job. Thigh needs 165°F. Snap a photo of the thermometer and a robot reads it for you. Do not open the oven to check. The models are watching.</p>
     </div>
     <svg class="garland" viewBox="0 0 200 80" aria-hidden="true">
       <use href="#maple" x="10" y="0" width="46" height="46" fill="var(--cran)" transform="rotate(-12 33 23)"/>
@@ -347,7 +347,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     leafBox.appendChild(s);
   }
 
-  const TARGET = {breast:160, leg:165};
+  const TARGET = {breast:155, leg:165};
   const fmt = s => { s=Math.round(s); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
     return (h? h+':'+String(m).padStart(2,'0') : String(m).padStart(2,'0'))+':'+String(ss).padStart(2,'0'); };
   const parseT = str => { const p=String(str).trim().split(/[:'"\s]+/).filter(Boolean).map(Number);
@@ -414,7 +414,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     for (let s=0; s<=maxT; s+=step){
       const t=el('text',{x:x(s),y:H-12,'text-anchor':'middle'}); t.textContent=fmt(s).replace(/:00$/,'')+(s?'':'');
     }
-    [[160,'breast done 160°','var(--cran)'],[165,'thigh done 165°','var(--sage)']].forEach(([v,lab,c],i)=>{
+    [[155,'breast pull 155°','var(--cran)'],[165,'thigh 165°','var(--sage)']].forEach(([v,lab,c],i)=>{
       el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:c,'stroke-width':1.5,'stroke-dasharray':'2 5'});
       const t=el('text',{x:W-R-4,y:y(v)+(i?-6:14),'text-anchor':'end'}); t.textContent=lab; t.style.fill=c;
     });
@@ -459,7 +459,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 (function(){
   const $=id=>document.getElementById(id);
   const NS='http://www.w3.org/2000/svg';
-  const PROBES=[{key:'p1',label:'P1 breast',target:160},{key:'p2',label:'P2 breast',target:160},{key:'p3',label:'P3 thigh',target:165},{key:'p4',label:'P4 thigh (suspect)',target:165}];
+  const PROBES=[{key:'p1',label:'P1 breast',target:155},{key:'p2',label:'P2 breast',target:155},{key:'p3',label:'P3 thigh',target:165},{key:'p4',label:'P4 thigh (suspect)',target:165}];
   const FULL={g1:60,g2:18,g3:11,rounds:4}, CHEAP={g1:24,g2:10,g3:6,rounds:3}, BOOT=40;
 
   // ---------- numerics ----------
@@ -599,7 +599,8 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     const br={e:Math.max(a.eta,b.eta),lo:Math.max(a.lo,b.lo),hi:Math.max(a.hi,b.hi)};
     const bird={e:Math.max(br.e,c.eta),lo:Math.max(br.lo,c.lo),hi:Math.max(br.hi,c.hi)};
     const noClock='Clock time pending';
-    box.append(card('Breast · P1 and P2 at 160°F',noClock,br.e,br.lo,br.hi),card('Thigh · P3 at 165°F',noClock,c.eta,c.lo,c.hi),card('Whole bird done',noClock,bird.e,bird.lo,bird.hi,true));
+    const REST=30;
+    box.append(card('Breast · P1 and P2 at 155°F',noClock,br.e,br.lo,br.hi),card('Thigh · P3 at 165°F',noClock,c.eta,c.lo,c.hi),card('Pull the bird out',noClock,bird.e,bird.lo,bird.hi,true),card('Carve and eat · after a '+REST+' min rest',noClock,bird.e+REST,bird.lo+REST,bird.hi+REST));
     const s=startMs(window.__lastRows);
     $('clockNote').textContent=s==null?'Clock times appear after the first photo or typed reading arrives, or set the timer start yourself.':'Timer started at '+new Date(s).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. Clock times are estimates, not guarantees.';
   }
