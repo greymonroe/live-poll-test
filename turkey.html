@@ -131,6 +131,7 @@ table.lb .form{display:block;font-size:.75rem;color:var(--muted)}
 
 .photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .upload{display:inline-flex;align-items:center;gap:8px;font-weight:600;padding:10px 16px;border-radius:8px;background:var(--cran);color:#FFF6EA;cursor:pointer}
+.big-upload{font-size:1.15rem;padding:16px 22px;width:100%;justify-content:center}
 .upload input{position:absolute;width:1px;height:1px;opacity:0}
 .upload:focus-within{outline:3px solid var(--gold);outline-offset:1px}
 #photoMsg{font-size:.85rem;color:var(--muted)}
@@ -224,6 +225,23 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     </svg>
   </header>
 
+  <section class="panel" id="evidence">
+    <div class="lab-head">
+      <div>
+        <div class="eyebrow">Photo intake · read automatically</div>
+        <h2>Submit evidence</h2>
+      </div>
+      <label class="clock" for="who">Your name<input id="who" maxlength="40" placeholder="Aunt Linda"></label>
+    </div>
+    <p class="fine">Take a photo of the thermometer display, straight on, with all four numbers and the timer visible. Claude reads the numbers and adds them to the log, usually within a minute. If it can't read the photo, it says so here and you can type the numbers below.</p>
+    <div class="photo-actions">
+      <label class="upload big-upload" for="photoIn">📷 Take a photo of the thermometer<input id="photoIn" type="file" accept="image/*" capture="environment"></label>
+      <span id="photoMsg" role="status"></span>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <dialog id="photoDlg"><img id="photoBig" alt="Thermometer photo"><form method="dialog"><button>Close</button></form></dialog>
+  </section>
+
   <section class="gauges" aria-label="Doneness">
     <article class="gauge" id="g-breast"><div class="empty">Waiting for the first reading…</div></article>
     <article class="gauge" id="g-leg"><div class="empty">Waiting for the first reading…</div></article>
@@ -274,23 +292,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       <div><h3>Residuals, <span id="residName">best model</span></h3><svg id="resid" viewBox="0 0 360 170" role="img" aria-label="Residuals of the AICc-best model over time"></svg></div>
     </div>
     <p class="fine">Times are on the ThermoPro timer. Each model is fit by least squares, with a grid search over its nonlinear terms. The headline uses the physics ensemble: only the four heating models, whose upper temperature is held between 180 and 500°F. Polynomials and power laws fit the early curve well but run off without limit when extrapolated. Each ensemble pools 40 residual-bootstrap refits per model, weighted by Akaike weight, and reports the median and the 5th to 95th percentiles. Holdout RMSE scores a fit to all but the last 3 readings on how well it predicts those 3. That is the closest test of extrapolation. Every model assumes a constant oven, so opening the door, basting or tenting with foil bends the curve. With this few readings, the intervals understate the real uncertainty. This analysis has not been peer reviewed. Reviewer 2 is the turkey.</p>
-  </section>
-
-  <section class="panel" id="evidence">
-    <div class="lab-head">
-      <div>
-        <div class="eyebrow">Photo intake · read automatically</div>
-        <h2>Submit evidence</h2>
-      </div>
-      <label class="clock" for="who">Your name<input id="who" maxlength="40" placeholder="Aunt Linda"></label>
-    </div>
-    <p class="fine">Take a photo of the thermometer display, straight on, with all four numbers and the timer visible. Claude reads the numbers and adds them to the log, usually within a minute. If it can't read the photo, it says so here and you can type the numbers below.</p>
-    <div class="photo-actions">
-      <label class="upload" for="photoIn">Take or upload a photo<input id="photoIn" type="file" accept="image/*" capture="environment"></label>
-      <span id="photoMsg" role="status"></span>
-    </div>
-    <div class="gallery" id="gallery"></div>
-    <dialog id="photoDlg"><img id="photoBig" alt="Thermometer photo"><form method="dialog"><button>Close</button></form></dialog>
   </section>
 
   <section class="panel">
