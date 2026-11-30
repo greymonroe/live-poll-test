@@ -32,51 +32,6 @@
       }
     },
 
-    // Turkey Watch (Thanksgiving 2026). Public read; any signed-in device may
-    // add a reading or a photo (create-only). photostatus/meta are written only
-    // by the Mac watcher with the gcloud admin token (bypasses rules).
-    "turkey": {
-      "$tid": {
-        ".read": true,
-        "readings": {
-          "$rid": {
-            ".write": "auth != null && !data.exists()",
-            ".validate": "newData.hasChildren(['t', 'p1', 'p2', 'p3', 'ts'])",
-            "t":    { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
-            "p1":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },
-            "p2":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },
-            "p3":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },
-            "p4":   { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 600" },
-            "note": { ".validate": "newData.isString() && newData.val().length <= 200" },
-            "by":   { ".validate": "newData.isString() && newData.val().length <= 40" },
-            "src":  { ".validate": "newData.isString() && newData.val().length <= 20" },
-            "ts":   { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
-          }
-        },
-        "photos": {
-          "$pid": {
-            ".write": "auth != null && !data.exists()",
-            ".validate": "newData.hasChildren(['img', 'ts'])",
-            "img":  { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 700000" },
-            "by":   { ".validate": "newData.isString() && newData.val().length <= 40" },
-            "ts":   { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
-          }
-        },
-        "thumbs": {
-          "$pid": {
-            ".write": "auth != null && !data.exists()",
-            ".validate": "newData.hasChildren(['img', 'ts'])",
-            "img":  { ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 60000" },
-            "by":   { ".validate": "newData.isString() && newData.val().length <= 40" },
-            "ts":   { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
-          }
-        }
-      }
-    },
-
     "polls": {
       // index.html lists every poll; any signed-in device may read.
       // Poll responses carry no identity, so this is not a privacy surface.
